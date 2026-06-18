@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import AOSInitializer from "@/src/lib/AOSInitializer";
 import QueryProvider from "../components/QueryProvider";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import Navbar from "../parts/Navbar";
 import Footer from "../parts/Footer";
 
@@ -47,7 +46,6 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
-          <ReactQueryDevtools />
         </QueryProvider>
       </body>
     </html>
