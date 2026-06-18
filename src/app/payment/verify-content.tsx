@@ -51,14 +51,34 @@ type Payment = {
 };
 
 async function verifyPayment(reference: string): Promise<Payment> {
+  const backendUrl =
+    process.env.NEXT_PUBLIC_BACKEND_URL ||
+    "https://ad-payment-backend.onrender.com";
+
   const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/payments/verify/${reference}`,
+    `${backendUrl}/api/payments/verify/${reference}`,
   );
+
+  if (!response.ok) {
+    const contentType = response.headers.get("content-type");
+    let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+
+    if (contentType?.includes("application/json")) {
+      try {
+        const errorData = await response.json();
+        errorMessage = errorData.message || errorData.error || errorMessage;
+      } catch {
+        // JSON parse failed, use HTTP error
+      }
+    }
+
+    throw new Error(errorMessage);
+  }
 
   const result = await response.json();
 
   if (!result.success) {
-    throw new Error(result.message);
+    throw new Error(result.message || "Payment verification failed");
   }
 
   return result.data;
